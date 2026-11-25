@@ -58,7 +58,7 @@ optim:
   ema_decay: 0.99
 
 run:
-  init_checkpoint: ${COLONOWORLD_CKPT}/colonoworld.pt  # start weights (released model; or your own)
+  init_checkpoint: ${COLONOWORLD_CKPT}/colonoworld.safetensors  # start weights (released model; or your own .pt)
   updates: 750                      # joint-conditioning updates after the init checkpoint
   microbatches: 1                   # per GPU; effective batch = GPUs x microbatches = 8
   checkpoint_every: 250

@@ -33,11 +33,12 @@ Guidance (inside each denoiser step, text guidance unchanged):
 ${COSMOS_WEIGHTS}/model/            Cosmos3-Nano network (DCP directory or safetensors)
 ${COSMOS_WEIGHTS}/Wan2.2_VAE.pth    video VAE
 ${COSMOS_WEIGHTS}/text_tokenizer/   text tokenizer
-${COLONOWORLD_CKPT}                  ColonoWorld weights (colonoworld.pt) {"ema": ..., "raw": ...}
+${COLONOWORLD_CKPT}/colonoworld.safetensors  ColonoWorld weights (EMA)
 ```
 
-`weights.checkpoint` is one file with all ColonoWorld tensors; `weights.use: ema` (default)
-selects the EMA weights. Training produces the camera stage and the joint stage separately;
+`weights.checkpoint` is one file with all ColonoWorld tensors. The released
+`colonoworld.safetensors` holds the EMA weights used in the paper. A training checkpoint (`.pt`)
+holds `{"ema": ..., "raw": ...}`; `weights.use: ema` (default) selects the EMA weights. Training produces the camera stage and the joint stage separately;
 `python -m colonoworld.models.checkpoint --out colonoworld.pt camera_stage.pt joint_stage.pt`
 merges them (later files override earlier ones).
 

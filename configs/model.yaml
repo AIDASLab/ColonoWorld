@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: CC-BY-NC-4.0
 # ColonoWorld model: Cosmos3-Nano video backbone + camera / tube / mask / global conditioning.
 # Paths: ${COSMOS_WEIGHTS} holds the Cosmos3-Nano weights (model/ as DCP or safetensors,
-# Wan2.2_VAE.pth, text_tokenizer/); ${COLONOWORLD_CKPT} holds the ColonoWorld checkpoint.
+# Wan2.2_VAE.pth, text_tokenizer/); ${COLONOWORLD_CKPT} is the directory of the ColonoWorld weights.
 
 weights:
   base: ${COSMOS_WEIGHTS}/model                      # Cosmos3-Nano base network
-  checkpoint: ${COLONOWORLD_CKPT}/colonoworld.pt    # ColonoWorld weights (raw + EMA)
+  checkpoint: ${COLONOWORLD_CKPT}/colonoworld.safetensors  # released weights (or a training .pt)
   use: ema                                           # ema | raw
 
 runtime:

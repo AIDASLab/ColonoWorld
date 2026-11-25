@@ -404,10 +404,17 @@ def save_checkpoint(
 def load_checkpoint(
     path: str | Path, model: torch.nn.Module, opt: torch.optim.Optimizer | None, ema: EMA
 ) -> int:
-    """Load raw weights (and optimizer state when given) and the EMA; returns the update."""
-    from colonoworld.models.checkpoint import canonical_name
+    """Load raw weights (and optimizer state when given) and the EMA; returns the update.
 
-    state = torch.load(path, map_location="cpu", weights_only=False)
+    The released ``.safetensors`` weights initialise both the raw weights and the EMA.
+    """
+    from colonoworld.models.checkpoint import canonical_name, read_state
+
+    if Path(path).suffix == ".safetensors":
+        weights = read_state(path)
+        state = {"raw": weights, "ema": weights}
+    else:
+        state = torch.load(path, map_location="cpu", weights_only=False)
     params = {canonical_name(n): p for n, p in model.named_parameters()}
     names = {canonical_name(n): n for n in ema.values}
     with torch.no_grad():

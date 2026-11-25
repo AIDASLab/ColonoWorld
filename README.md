@@ -68,15 +68,21 @@ install it following its instructions. Polyp inserts and tube rendering use Mits
 | Item | Where | Config variable |
 |---|---|---|
 | Cosmos base model, VAE and text tokenizer | NVIDIA Cosmos release (NVIDIA Open Model License) | `COSMOS_WEIGHTS` |
-| ColonoWorld checkpoint (`colonoworld.pt`) | download link: *coming soon* | `COLONOWORLD_CKPT` |
+| ColonoWorld weights (`colonoworld.safetensors`) | [Hugging Face](https://huggingface.co/HF_ORG/ColonoWorld) | `COLONOWORLD_CKPT` |
 | Tube priors and motion library | download link: *coming soon* | `COLONOWORLD_DATA` |
 | Colonoscopy videos | [REAL-Colon](https://figshare.com/articles/media/REAL-colon_dataset/22202866) | `COLONOWORLD_DATA` |
 | I3D and Inception weights (evaluation) | see `docs/evaluation.md` | `COLONOWORLD_DATA` |
 
 ```bash
 export COSMOS_WEIGHTS=/path/to/cosmos
-export COLONOWORLD_CKPT=/path/to/colonoworld.pt
+export COLONOWORLD_CKPT=/path/to/ckpt        # directory with colonoworld.safetensors
 export COLONOWORLD_DATA=/path/to/data
+```
+
+Download the ColonoWorld weights (the model used in the paper):
+
+```bash
+huggingface-cli download HF_ORG/ColonoWorld colonoworld.safetensors --local-dir $COLONOWORLD_CKPT
 ```
 
 The tube priors and the motion library are derived from REAL-Colon (Biffi et al., 2024),

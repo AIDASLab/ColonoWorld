@@ -19,7 +19,7 @@ the released weights are the EMA at that point.
 ## Data preparation
 
 ```bash
-export COLONOWORLD_DATA=/path/to/data COLONOWORLD_CKPT=/path/to/colonoworld.pt
+export COLONOWORLD_DATA=/path/to/data COLONOWORLD_CKPT=/path/to/ckpt
 python scripts/prepare_data.py --config configs/train_joint.yaml \
     --index $COLONOWORLD_DATA/train/index.jsonl --out $COLONOWORLD_DATA/train
 ```

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: CC-BY-NC-4.0
 """ColonoWorld checkpoints.
 
-A ColonoWorld checkpoint is a ``torch.save`` dict with the trained tensors only (the Cosmos base
+The released inference weights (``colonoworld.safetensors``) hold the EMA tensors only. A
+training checkpoint is a ``torch.save`` dict with the trained tensors only (the Cosmos base
 weights are loaded separately)::
 
     {"ema": {name: tensor}, "raw": {name: tensor}, ...metadata}
@@ -56,8 +57,13 @@ def is_trained(name: str) -> bool:
 def read_state(path: str | Path, weights: str = "ema") -> dict[str, torch.Tensor]:
     """Read one weight set (``ema`` or ``raw``) of a checkpoint, with canonical names.
 
-    Files holding a flat ``trainables`` dict (camera-stage checkpoints) are read as is.
+    Files holding a flat ``trainables`` dict (camera-stage checkpoints) are read as is. A
+    ``.safetensors`` file holds one weight set (the released inference weights) and is read as is.
     """
+    if Path(path).suffix == ".safetensors":
+        from safetensors.torch import load_file
+
+        return {canonical_name(k): v for k, v in load_file(str(path)).items()}
     data = torch.load(path, map_location="cpu", weights_only=False)
     if weights in data:
         state = data[weights]
