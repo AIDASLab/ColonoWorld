@@ -8,11 +8,22 @@ narrow-band imaging (NBI).
 <p align="center"><img src="docs/assets/fig1_teaser.png" width="100%" alt="ColonoWorld overview"></p>
 <p align="center"><a href="https://arxiv.org/abs/2611.30372">Paper (arXiv)</a> &nbsp;|&nbsp; <a href="https://aidaslab.github.io/ColonoWorld/">Project page with generated videos</a></p>
 
+## News
+
+- **2026-12-04:** The ColonoWorld weights used in the paper are released on
+  [Hugging Face](https://huggingface.co/snu-aidas/ColonoWorld).
+- **2026-12-04:** The training, validation and test windows are released as a
+  [REAL-Colon window index](https://huggingface.co/datasets/snu-aidas/ColonoWorld-Windows), with
+  `scripts/cut_realcolon_windows.py` to cut them from a local REAL-Colon copy.
+- **Coming:** a later version with enhanced polyp conditioning will be released in the same
+  Hugging Face repository.
+- **2026-11-20:** Code released.
+
 ## Method
 
 <p align="center"><img src="docs/assets/fig3_architecture.png" width="100%" alt="ColonoWorld architecture"></p>
 
-The model is built on the NVIDIA Cosmos video world model. It conditions the generator with:
+The model is built on the [NVIDIA Cosmos](https://github.com/NVIDIA/cosmos-framework) video world model. It conditions the generator with:
 
 - **Camera:** Plücker rays from the fisheye (KB4) camera path, added in every transformer block.
 - **Tube:** the lumen wall rendered along the camera path, VAE-encoded and appended as condition
@@ -60,17 +71,19 @@ pip install -e .
 ```
 
 ColonoWorld runs on top of [NVIDIA cosmos-framework](https://github.com/NVIDIA/cosmos-framework);
-install it following its instructions. Polyp inserts and tube rendering use Mitsuba 3
+install it following its instructions. We used the 2026-09-23 release (version 1.2.2, commit
+[`cf5d68c`](https://github.com/NVIDIA/cosmos-framework/tree/cf5d68c00d97ccd2480a2320ed652b92dec63102)). Polyp inserts and tube rendering use Mitsuba 3
 (`pip install -e ".[render]"`).
 
 ### Weights and data
 
 | Item | Where | Config variable |
 |---|---|---|
-| Cosmos base model, VAE and text tokenizer | NVIDIA Cosmos release (NVIDIA Open Model License) | `COSMOS_WEIGHTS` |
+| Cosmos base model, VAE and text tokenizer | [NVIDIA Cosmos release](https://github.com/NVIDIA/cosmos-framework) (NVIDIA Open Model License) | `COSMOS_WEIGHTS` |
 | ColonoWorld weights (`colonoworld.safetensors`) | [Hugging Face](https://huggingface.co/snu-aidas/ColonoWorld) | `COLONOWORLD_CKPT` |
 | Tube priors and motion library | download link: *coming soon* | `COLONOWORLD_DATA` |
 | Colonoscopy videos | [REAL-Colon](https://figshare.com/articles/media/REAL-colon_dataset/22202866) | `COLONOWORLD_DATA` |
+| Training and benchmark windows (REAL-Colon frame index) | [Hugging Face](https://huggingface.co/datasets/snu-aidas/ColonoWorld-Windows) | `COLONOWORLD_DATA` |
 | I3D and Inception weights (evaluation) | see `docs/evaluation.md` | `COLONOWORLD_DATA` |
 
 ```bash
@@ -83,6 +96,15 @@ Download the ColonoWorld weights (the model used in the paper):
 
 ```bash
 huggingface-cli download snu-aidas/ColonoWorld colonoworld.safetensors --local-dir $COLONOWORLD_CKPT
+```
+
+The training, validation and test windows of the paper are listed in the
+[ColonoWorld-Windows](https://huggingface.co/datasets/snu-aidas/ColonoWorld-Windows) index.
+Cut them from your own REAL-Colon download:
+
+```bash
+python scripts/cut_realcolon_windows.py --index train_windows.csv \
+    --realcolon /path/to/REAL-Colon --out ${COLONOWORLD_DATA}/windows/train
 ```
 
 The tube priors and the motion library are derived from REAL-Colon (Biffi et al., 2024),
