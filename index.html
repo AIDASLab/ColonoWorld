@@ -79,6 +79,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .teaser { margin: 22px 0 0; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .teaser .frame { height: 100%; aspect-ratio: 1450 / 640; max-width: 100%; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #000; position: relative; }
 .teaser .frame video { width: 100%; height: 100%; object-fit: contain; }
+.teaser .frame.cmp { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.teaser .frame.cmp video { position: absolute; top: 0; left: 0; width: 100%; height: 200%; object-fit: fill; }
+.teaser .frame.cmp canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.teaser .cmp-zone { position: absolute; top: 0; left: 0; bottom: 0; width: 58.62%; cursor: ew-resize; touch-action: pan-y; }
+.teaser .cmp-lab { position: absolute; top: 10px; pointer-events: none; }
 .teaser figcaption { margin: 12px auto 0; max-width: 760px; text-align: center; color: var(--on-night-2); font-size: var(--fs-s); text-wrap: balance; }
 
 section.block { padding-block: 88px 0; }
@@ -201,12 +206,16 @@ footer p { margin: 0 auto; max-width: 720px; }
     </div>
 
     <figure class="teaser">
-      <div class="frame">
-        <video autoplay muted loop playsinline preload="auto" poster="./static/posters/teaser_full_procedure.jpg">
-          <source src="./static/videos/teaser_full_procedure.mp4" type="video/mp4">
+      <div class="frame cmp" id="cmp">
+        <video autoplay muted loop playsinline preload="auto" poster="./static/posters/teaser_slider.jpg">
+          <source src="./static/videos/teaser_slider.mp4" type="video/mp4">
         </video>
+        <canvas width="1450" height="640" aria-hidden="true"></canvas>
+        <div class="cmp-zone" role="slider" tabindex="0" aria-label="Tube and generated video divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35"></div>
+        <span class="pill cmp-lab" style="left:12px">Tube</span>
+        <span class="pill cmp-lab" style="left:calc(58.62% - 12px);transform:translateX(-100%)">ColonoWorld</span>
       </div>
-      <figcaption>A full withdrawal from the cecum to the rectum, generated from one whole-colon tube. Right: the endoscope inside the colon model, in sync with the video. 8&times; speed.</figcaption>
+      <figcaption>A full withdrawal from the cecum to the rectum, generated from one whole-colon tube. Drag across the video to compare the tube render with the generated video. Right: the endoscope inside the colon model, in sync. 8&times; speed.</figcaption>
     </figure>
   </div>
 </header>
@@ -339,6 +348,34 @@ footer p { margin: 0 auto; max-width: 720px; }
 </footer>
 
 <script>
+(function () {  /* hero: drag to compare tube (bottom half of the stacked video) and generated (top half) */
+  var box = document.getElementById('cmp'); if (!box) return;
+  var v = box.querySelector('video'), cv = box.querySelector('canvas'), zone = box.querySelector('.cmp-zone');
+  var ctx = cv.getContext('2d'), LW = 850, H = 640, d = 0.35, drag = false;
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    var w = Math.round(d * LW);
+    if (v.readyState >= 2 && w > 0) { try { ctx.drawImage(v, 0, H, w, H, 0, 0, w, H); } catch (e) {} }
+    ctx.fillStyle = '#fff'; ctx.fillRect(w - 1, 0, 2, H);
+    var cy = H / 2; ctx.beginPath(); ctx.arc(w, cy, 17, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(w - 4, cy - 6); ctx.lineTo(w - 10, cy); ctx.lineTo(w - 4, cy + 6); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w + 4, cy - 6); ctx.lineTo(w + 10, cy); ctx.lineTo(w + 4, cy + 6); ctx.fill();
+  }
+  function loop() { draw(); requestAnimationFrame(loop); }
+  function setX(clientX) {
+    var r = zone.getBoundingClientRect();
+    d = Math.min(1, Math.max(0, (clientX - r.left) / r.width)); zone.setAttribute('aria-valuenow', Math.round(d * 100));
+  }
+  zone.addEventListener('pointerdown', function (e) { drag = true; try { zone.setPointerCapture(e.pointerId); } catch (x) {} setX(e.clientX); });
+  zone.addEventListener('pointermove', function (e) { if (drag) setX(e.clientX); });
+  zone.addEventListener('pointerup', function () { drag = false; });
+  zone.addEventListener('pointercancel', function () { drag = false; });
+  zone.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { d = Math.max(0, d - 0.05); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { d = Math.min(1, d + 0.05); e.preventDefault(); }
+  });
+  requestAnimationFrame(loop);
+})();
 (function () {
   var vids = Array.prototype.slice.call(document.querySelectorAll('video[data-src]'));
   function load(v) { if (!v.dataset.loaded) { v.src = v.dataset.src; v.dataset.loaded = '1'; } }
