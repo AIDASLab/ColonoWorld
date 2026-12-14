@@ -79,9 +79,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .teaser { margin: 22px 0 0; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .teaser .frame { height: 100%; aspect-ratio: 1450 / 640; max-width: 100%; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #000; position: relative; }
 .teaser .frame video { width: 100%; height: 100%; object-fit: contain; }
-.teaser .frame.cmp { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.teaser .frame.cmp video { position: absolute; top: 0; left: 0; width: 100%; height: 200%; object-fit: fill; z-index: 0; }
-.teaser .frame.cmp canvas { position: relative; z-index: 1; display: block; height: 100%; width: auto; max-width: 100%; pointer-events: none; }
+.teaser .frame.cmp { aspect-ratio: auto; width: 100%; background: transparent; border-radius: 0; container-type: size; user-select: none; -webkit-user-select: none; }
+.teaser .cmp-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100cqw, calc(100cqh * 1450 / 640)); aspect-ratio: 1450 / 640; overflow: hidden; border-radius: 10px; background: #000; }
+.teaser .cmp-stage video { position: absolute; top: 0; left: 0; width: 100%; height: 200%; object-fit: fill; z-index: 0; }
+.teaser .cmp-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .teaser .cmp-zone { position: absolute; top: 0; left: 0; bottom: 0; width: 58.62%; cursor: ew-resize; touch-action: pan-y; z-index: 2; }
 .teaser .cmp-lab { position: absolute; top: 10px; pointer-events: none; z-index: 2; }
 .teaser figcaption { margin: 12px auto 0; max-width: 760px; text-align: center; color: var(--on-night-2); font-size: var(--fs-s); text-wrap: balance; }
@@ -141,7 +142,8 @@ footer p { margin: 0 auto; max-width: 720px; }
   .hero { height: auto; min-height: 0; padding-block: 8px 40px; }
   .teaser { display: block; }
   .teaser .frame { height: auto; }
-  .teaser .frame.cmp canvas { width: 100%; height: auto; }
+  .teaser .frame.cmp { container-type: normal; height: auto; aspect-ratio: 1450 / 640; }
+  .teaser .cmp-stage { inset: 0; left: 0; top: 0; transform: none; width: 100%; }
   .g2 { grid-template-columns: 1fr; }
   .nav ul { gap: 14px; }
   .pills > div { padding: 6px 8px; }
@@ -210,7 +212,7 @@ footer p { margin: 0 auto; max-width: 720px; }
     </div>
 
     <figure class="teaser">
-      <div class="frame cmp" id="cmp">
+      <div class="frame cmp" id="cmp"><div class="cmp-stage">
         <video autoplay muted loop playsinline preload="auto" poster="./static/posters/teaser_slider.jpg">
           <source src="./static/videos/teaser_slider.mp4" type="video/mp4">
         </video>
@@ -218,7 +220,7 @@ footer p { margin: 0 auto; max-width: 720px; }
         <div class="cmp-zone" role="slider" tabindex="0" aria-label="Tube and generated video divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35"></div>
         <span class="pill cmp-lab" style="left:12px">Tube</span>
         <span class="pill cmp-lab" style="left:calc(58.62% - 12px);transform:translateX(-100%)">ColonoWorld</span>
-      </div>
+      </div></div>
       <figcaption>A full withdrawal from the cecum to the rectum, generated from one whole-colon tube. Drag across the video to compare the tube render with the generated video. Right: the endoscope inside the colon model, in sync. 8&times; speed.</figcaption>
     </figure>
   </div>
