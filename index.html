@@ -76,7 +76,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.off { opacity: .4; cursor: default; }
 .btn.off:hover { border-color: rgba(255, 255, 255, .22); }
-.teaser { margin: 22px 0 0; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; width: calc(100vw - 40px); max-width: 2400px; align-self: center; }
+.teaser { margin: 22px 0 0; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; width: max(min(100%, calc(100vw - 40px)), 86vw); max-width: 2000px; align-self: center; }
 .teaser .frame { height: 100%; aspect-ratio: 1450 / 640; max-width: 100%; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #000; position: relative; }
 .teaser .frame video { width: 100%; height: 100%; object-fit: contain; }
 .teaser .frame.cmp { aspect-ratio: auto; width: 100%; background: transparent; border-radius: 0; container-type: size; user-select: none; -webkit-user-select: none; }
@@ -142,6 +142,7 @@ footer p { margin: 0 auto; max-width: 720px; }
   .hero { height: auto; min-height: 0; padding-block: 8px 40px; }
   .teaser { display: block; }
   .teaser .frame { height: auto; }
+  .teaser { width: calc(100vw - 40px); }
   .teaser .frame.cmp { container-type: normal; height: auto; aspect-ratio: 1450 / 640; }
   .teaser .cmp-stage { inset: 0; left: 0; top: 0; transform: none; width: 100%; }
   .g2 { grid-template-columns: 1fr; }
