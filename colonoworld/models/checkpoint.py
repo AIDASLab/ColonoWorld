@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: CC-BY-NC-4.0
 """ColonoWorld checkpoints.
 
-The released inference weights (``colonoworld.safetensors``) hold the EMA tensors only. A
-training checkpoint is a ``torch.save`` dict with the trained tensors only (the Cosmos base
+A released ``.safetensors`` file holds one weight set (``colonoworld.safetensors``: the EMA
+weights used in the paper; ``colonoworld_v1.1.safetensors``: a later version with enhanced polyp
+conditioning). A training checkpoint is a ``torch.save`` dict with the trained tensors only (the Cosmos base
 weights are loaded separately)::
 
     {"ema": {name: tensor}, "raw": {name: tensor}, ...metadata}

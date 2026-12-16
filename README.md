@@ -10,13 +10,14 @@ narrow-band imaging (NBI).
 
 ## News
 
+- **2026-12-16:** A later version with enhanced polyp conditioning is released in the same
+  [Hugging Face repository](https://huggingface.co/snu-aidas/ColonoWorld)
+  (`colonoworld_v1.1.safetensors`); the paper weights are unchanged.
 - **2026-12-04:** The ColonoWorld weights used in the paper are released on
   [Hugging Face](https://huggingface.co/snu-aidas/ColonoWorld).
 - **2026-12-04:** The training, validation and test windows are released as a
   [REAL-Colon window index](https://huggingface.co/datasets/snu-aidas/ColonoWorld-Windows), with
   `scripts/cut_realcolon_windows.py` to cut them from a local REAL-Colon copy.
-- **Coming:** a later version with enhanced polyp conditioning will be released in the same
-  Hugging Face repository.
 - **2026-11-20:** Code released.
 
 ## Method
@@ -80,7 +81,7 @@ install it following its instructions. We used the 2026-09-23 release (version 1
 | Item | Where | Config variable |
 |---|---|---|
 | Cosmos base model, VAE and text tokenizer | [NVIDIA Cosmos release](https://github.com/NVIDIA/cosmos-framework) (NVIDIA Open Model License) | `COSMOS_WEIGHTS` |
-| ColonoWorld weights (`colonoworld.safetensors`) | [Hugging Face](https://huggingface.co/snu-aidas/ColonoWorld) | `COLONOWORLD_CKPT` |
+| ColonoWorld weights (`colonoworld.safetensors`, `colonoworld_v1.1.safetensors`) | [Hugging Face](https://huggingface.co/snu-aidas/ColonoWorld) | `COLONOWORLD_CKPT` |
 | Tube priors and motion library | download link: *coming soon* | `COLONOWORLD_DATA` |
 | Colonoscopy videos | [REAL-Colon](https://figshare.com/articles/media/REAL-colon_dataset/22202866) | `COLONOWORLD_DATA` |
 | Training and benchmark windows (REAL-Colon frame index) | [Hugging Face](https://huggingface.co/datasets/snu-aidas/ColonoWorld-Windows) | `COLONOWORLD_DATA` |
@@ -96,6 +97,17 @@ Download the ColonoWorld weights (the model used in the paper):
 
 ```bash
 huggingface-cli download snu-aidas/ColonoWorld colonoworld.safetensors --local-dir $COLONOWORLD_CKPT
+```
+
+The later version with enhanced polyp conditioning loads through the same code path; select it with
+`weights.checkpoint`:
+
+```bash
+huggingface-cli download snu-aidas/ColonoWorld colonoworld_v1.1.safetensors --local-dir $COLONOWORLD_CKPT
+python scripts/generate.py --config configs/inference.yaml \
+    weights.checkpoint=$COLONOWORLD_CKPT/colonoworld_v1.1.safetensors \
+    inputs.first_frame=frame0.png inputs.cameras=cameras.npy inputs.intrinsics=calib.json \
+    inputs.tube=tube.npz inputs.mask=masks.npz output.dir=outputs/chunk
 ```
 
 The training, validation and test windows of the paper are listed in the
